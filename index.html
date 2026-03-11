@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GlitchFrame Puzzle</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Rajdhani:wght@500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- Confetti Canvas Overlay -->
+    <canvas id="confetti"></canvas>
+
+    <!-- Main Container -->
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <h1 data-testid="game-title">IMAGE PUZZLE GAME</h1>
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-label">TIME</span>
+                    <span id="timer" data-testid="timer" class="stat-value">00:00</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">MOVES</span>
+                    <span id="move-counter" data-testid="move-counter" class="stat-value">0</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Reference Image Section -->
+        <div id="reference-container" class="reference-container" style="display: none;">
+            <div class="reference-header">
+                <span>REFERENCE IMAGE</span>
+                <button id="toggle-reference-btn" data-testid="toggle-reference-btn" class="icon-btn">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M10 3C5.58 3 2 6.58 2 11s3.58 8 8 8 8-3.58 8-8-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6s2.69-6 6-6 6 2.69 6 6-2.69 6-6 6zm-1-9h2v2h-2v-2zm0 4h2v4h-2v-4z"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="reference-image-wrapper">
+                <img id="reference-image" data-testid="reference-image" alt="Reference">
+            </div>
+        </div>
+
+        <!-- Upload Section -->
+        <div id="upload-section" class="upload-section">
+            <div class="upload-card">
+                <div class="upload-icon">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                        <polyline points="21 15 16 10 5 21"></polyline>
+                    </svg>
+                </div>
+                <h2>UPLOAD IMAGE TO START</h2>
+                <p>Select any image from your device to create a puzzle</p>
+                <input type="file" id="image-upload" data-testid="image-upload" accept="image/*" style="display: none;">
+                <button id="upload-btn" data-testid="upload-btn" class="btn btn-primary">
+                    CHOOSE IMAGE
+                </button>
+                <div class="default-images">
+                    <p class="default-label">Or try these:</p>
+                    <div class="default-thumbnails">
+                        <img src="https://images.unsplash.com/photo-1688862905563-3b8b8f845ed7?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2ODh8MHwxfHNlYXJjaHw0fHxuZW9uJTIwY3liZXJwdW5rJTIwY2l0eSUyMHN0cmVldCUyMG5pZ2h0fGVufDB8fHx8MTc3MzIyMzYyN3ww&ixlib=rb-4.1.0&q=85" 
+                             data-testid="default-image-1" 
+                             class="default-thumb" 
+                             alt="Cyberpunk Neon">
+                        <img src="https://images.unsplash.com/photo-1669340869847-e18db089482c?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2ODh8MHwxfHNlYXJjaHwzfHxuZW9uJTIwY3liZXJwdW5rJTIwY2l0eSUyMHN0cmVldCUyMG5pZ2h0fGVufDB8fHx8MTc3MzIyMzYyN3ww&ixlib=rb-4.1.0&q=85" 
+                             data-testid="default-image-2" 
+                             class="default-thumb" 
+                             alt="Neon Street">
+                        <img src="https://images.unsplash.com/photo-1695278256299-4c3b8640b8b1?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NzZ8MHwxfHNlYXJjaHw0fHxhYnN0cmFjdCUyMGdlb21ldHJpYyUyMDNkJTIwc2hhcGVzJTIwZGFyayUyMGJhY2tncm91bmR8ZW58MHx8fHwxNzczMjIzNjI3fDA&ixlib=rb-4.1.0&q=85" 
+                             data-testid="default-image-3" 
+                             class="default-thumb" 
+                             alt="Abstract Geometric">
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Board -->
+        <div id="game-board" class="game-board" style="display: none;">
+            <div id="puzzle-container" data-testid="puzzle-container" class="puzzle-container"></div>
+        </div>
+
+        <!-- Controls Panel -->
+        <div id="controls-panel" class="controls-panel" style="display: none;">
+            <div class="controls-content">
+                <div class="control-group">
+                    <label class="control-label">DIFFICULTY</label>
+                    <div class="difficulty-buttons">
+                        <button data-testid="difficulty-3x3" class="btn btn-difficulty active" data-size="3">3×3</button>
+                        <button data-testid="difficulty-4x4" class="btn btn-difficulty" data-size="4">4×4</button>
+                        <button data-testid="difficulty-5x5" class="btn btn-difficulty" data-size="5">5×5</button>
+                    </div>
+                </div>
+                <div class="control-actions">
+                    <button id="toggle-helper-btn" data-testid="toggle-helper-btn" class="btn btn-secondary">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                            <circle cx="12" cy="12" r="3"></circle>
+                        </svg>
+                        HELPER
+                    </button>
+                    <button id="restart-btn" data-testid="restart-btn" class="btn btn-secondary">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="23 4 23 10 17 10"></polyline>
+                            <polyline points="1 20 1 14 7 14"></polyline>
+                            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+                        </svg>
+                        RESTART
+                    </button>
+                    <button id="new-image-btn" data-testid="new-image-btn" class="btn btn-primary">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                        NEW IMAGE
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="script.js"></script>
+</body>
+</html>
